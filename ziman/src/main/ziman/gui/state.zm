@@ -926,14 +926,23 @@ fn naming_widget(n: Naming, ic: Icons, f: controls.Frame) -> widget.Widget {
     if len(n.error) > 0 {
         push(rows, request_ui.dialog_error_row(n.error, f))
     }
-    // A dialog's two buttons keep their words -- "Save" and "Cancel" are what a user reads before
-    // committing something -- and take the icons beside them.
-    push(rows, request_ui.dialog_buttons(
+    return request_ui.naming_dialog(snapshot(rows))
+}
+
+// The dialog's footer.
+//
+// **Handed to `dialog_layer` rather than pushed on as a last row**, which is where it was: the
+// toolkit now draws a dialog as a header, a body and a footer with a rule between each, so buttons
+// at the end of the body sat above that rule instead of below it.
+//
+// A dialog's two buttons keep their words -- "Save" and "Cancel" are what a user reads before
+// committing something -- and take the icons beside them.
+fn naming_actions(n: Naming, ic: Icons, f: controls.Frame) -> widget.Widget {
+    return request_ui.dialog_buttons(
         with_icon(n.confirm, ic.save, n.confirm.label),
         with_icon(n.cancel, ic.close, n.cancel.label),
         f
-    ))
-    return request_ui.naming_dialog(snapshot(rows))
+    )
 }
 
 // A table as a column of rows with its add button under them.
@@ -1107,7 +1116,13 @@ pub fn view(s: State, f: controls.Frame) -> widget.Widget {
         Some(n) {
             widget.layered_of([
                 widget.base_layer(body),
-                controls.dialog_layer("save-as", "Save Request As", naming_widget(n, s.icons, f), f)
+                controls.dialog_layer(
+                    "save-as",
+                    "Save Request As",
+                    naming_widget(n, s.icons, f),
+                    naming_actions(n, s.icons, f),
+                    f
+                )
             ])
         }
         None { body }

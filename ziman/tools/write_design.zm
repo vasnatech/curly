@@ -105,14 +105,13 @@ fn design_files(root: string) -> [string] {
 }
 
 fn walk(dir: string, out: MutableArray<string>) {
-    switch fs.list_dir(dir) {
-        Ok(names) {
-            for name in names {
-                val path = fs.path_join(dir, name)
+    switch fs.list_paths(dir) {
+        Ok(paths) {
+            for path in paths {
                 if fs.is_dir(path) {
                     walk(path, out)
                 } else {
-                    if ends_with(name, "_ui.zm") {
+                    if ends_with(path, "_ui.zm") {
                         push(out, path)
                     }
                 }

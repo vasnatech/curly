@@ -240,16 +240,16 @@ fn list_json_names(dir: string) -> Result<[string], string> {
     if !fs.exists(dir) {
         return ok([])
     }
-    val entries = switch fs.list_dir(dir) {
+    val entries = switch fs.list_names(dir) {
         Ok(found) { found }
         Err(e) { return err(concat("failed to read ", dir, ": ", fs.fs_error_message(e))) }
     }
     val names = mutable_array_new<string>()
     for entry in entries {
-        // **`fs.extension` answers `.json`, with the dot**, where Rust's `Path::extension` answers
-        // `json` without one. And `fs.list_dir` answers bare names, not paths, so the stem is just
-        // the name with its extension cut.
-        if fs.extension(entry) == ".json" {
+        // **`fs.extension` answers `json`, without the dot**, as Rust's `Path::extension` does.
+        // `list_names` is the one wanted here rather than `list_paths`: the stem is the bare name
+        // with its extension cut, and a path would carry the directory into the environment's name.
+        if fs.extension(entry) == "json" {
             push(names, substring(entry, 0, len(entry) - 5))
         }
     }
@@ -687,16 +687,17 @@ pub fn list_history(s: Storage, limit: int) -> Result<[HistoryEntry], string> {
     if !fs.exists(dir) {
         return ok([])
     }
-    val entries = switch fs.list_dir(dir) {
+    // `list_paths`, not `list_names`: every one of these is opened below, and a bare name read as
+    // a path would look for the file beside the working directory instead of in the history
+    // directory. `fs.extension` answers `jsonl`, without the dot.
+    val entries = switch fs.list_paths(dir) {
         Ok(found) { found }
         Err(e) { return err(concat("failed to read ", dir, ": ", fs.fs_error_message(e))) }
     }
     val days = mutable_array_new<string>()
     for entry in entries {
-        if fs.extension(entry) == ".jsonl" {
-            // Joined, because `fs.list_dir` answers bare names: reading `entry` as given would
-            // look for the file beside the working directory instead of in the history directory.
-            push(days, fs.path_join(dir, entry))
+        if fs.extension(entry) == "jsonl" {
+            push(days, entry)
         }
     }
     val newest_first = sort_desc(snapshot(days))

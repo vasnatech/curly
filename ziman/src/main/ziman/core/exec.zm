@@ -234,7 +234,7 @@ fn multipart_body(fields: [MultipartField]) -> Result<BuiltBody, string> {
 }
 
 fn append_text(out: MutableArray<byte>, text: string) {
-    for b in to_bytes(text) {
+    for b in byte_iter(text) {
         push(out, b)
     }
 }

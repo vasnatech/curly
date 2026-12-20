@@ -1,0 +1,11 @@
+# What this project is, for the compiler. Two keys, read by src/loader.c's `read_project_key`.
+#
+# `module_path` replaced 12 repetitions of `ZIMAN_MODULE_PATH=src/main/ziman` across run-all.sh and
+# parity.sh -- four of them spelled `src/main/ziman:.`, whose trailing `.` is now covered by this
+# file's own directory joining the search path, which it has always done.
+#
+# **`resource_path` is deliberately absent.** The one `ZIMAN_RESOURCE_PATH` left in run-all.sh names
+# `src/test/resources`, which is a fact about the *test run* and not about the tree: putting it here
+# would make every production run search a test directory too. A key in this file should be true
+# whenever the project is built.
+module_path = "src/main/ziman"

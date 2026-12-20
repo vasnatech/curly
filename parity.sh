@@ -37,7 +37,7 @@ trap 'rm -rf "$work"' EXIT
 cp -r "$SAMPLE" "$work/.curly"
 CURLY="$work/.curly"
 
-zim() { (cd "$ROOT/ziman" && ZIMAN_MODULE_PATH=src/main/ziman CURLY_ROOT="$CURLY" "$@" \
+zim() { (cd "$ROOT/ziman" && CURLY_ROOT="$CURLY" "$@" \
           "$ZIMAN" src/test/other/parity_driver.zm); }
 
 # ---- the listings -------------------------------------------------------------------------------

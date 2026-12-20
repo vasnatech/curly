@@ -34,7 +34,7 @@ fi
 phase "ziman formatting"
 # `--fmt --check` reports an unformatted file by PRINTING ITS NAME and still exiting 0, so the
 # output is what has to be checked, not the status.
-unformatted="$(cd "$ROOT/ziman" && ZIMAN_MODULE_PATH=src/main/ziman "$ZIMAN" --fmt --check \
+unformatted="$(cd "$ROOT/ziman" && "$ZIMAN" --fmt --check \
   src/main/ziman/*.zm src/main/ziman/core/*.zm src/main/ziman/core/import/*.zm \
   src/main/ziman/cli/*.zm src/main/ziman/cli/commands/*.zm \
   src/main/ziman/tui/*.zm src/main/ziman/server/*.zm \
@@ -52,12 +52,11 @@ fi
 # is a program again and the tool stops being able to read its own output. Runs after the formatter
 # because it reads lines, which is only sound once every file is in one known shape.
 phase "design dialect"
-if (cd "$ROOT/ziman" && ZIMAN_MODULE_PATH=src/main/ziman \
-      "$ZIMAN" tools/lint_design.zm -- src/main/ziman); then
+if (cd "$ROOT/ziman" && "$ZIMAN" tools/lint_design.zm -- src/main/ziman); then
   # **And the lint must still bite**, which a passing lint does not show. The fixture breaks one
   # rule per function and the clean half is full of keywords in comments, names and strings, so a
   # check that stopped working -- or started crying wolf -- fails here rather than going quiet.
-  caught="$(cd "$ROOT/ziman" && ZIMAN_MODULE_PATH=src/main/ziman \
+  caught="$(cd "$ROOT/ziman" && \
     "$ZIMAN" tools/lint_design.zm -- src/test/resources/design_lint 2>&1 | grep -c "^src/test")"
   if [ "$caught" -eq 5 ]; then
     note "design lint catches its fixture (5 findings)"
@@ -72,18 +71,15 @@ fi
 # keyword": tools/read_design.zm parses every component of every design file into a tree and
 # counts what it could not place or had left over. A construct nobody thought to forbid still
 # fails here. The fixture is checked too, because a parser that accepted everything would pass.
-if (cd "$ROOT/ziman" && ZIMAN_MODULE_PATH=src/main/ziman \
-      "$ZIMAN" tools/read_design.zm -- --check src/main/ziman); then
-  if (cd "$ROOT/ziman" && ZIMAN_MODULE_PATH=src/main/ziman \
-        "$ZIMAN" tools/read_design.zm -- --check src/test/resources/design_lint >/dev/null 2>&1); then
+if (cd "$ROOT/ziman" && "$ZIMAN" tools/read_design.zm -- --check src/main/ziman); then
+  if (cd "$ROOT/ziman" &&   "$ZIMAN" tools/read_design.zm -- --check src/test/resources/design_lint >/dev/null 2>&1); then
     fail "read_design parsed a fixture it should have refused"
   else
     # **And the clean half must pass**, which is not the same statement. It holds a
     # `widget.Stack` literal -- the only way a design file can put a surface behind a container or
     # align its children -- so a reader that stopped treating a struct's values as nodes fails
     # here. No real design file contains one, so without this fixture that branch had no input.
-    if (cd "$ROOT/ziman" && ZIMAN_MODULE_PATH=src/main/ziman \
-          "$ZIMAN" tools/read_design.zm -- --check src/test/resources/design_lint/breaks_nothing_ui.zm); then
+    if (cd "$ROOT/ziman" &&     "$ZIMAN" tools/read_design.zm -- --check src/test/resources/design_lint/breaks_nothing_ui.zm); then
       note "design files parse; the fixture does not; its clean half does"
     else
       fail "read_design refused the fixture it should have accepted"
@@ -97,8 +93,7 @@ fi
 # is guessing somewhere, and a builder built on it would save something nobody wrote. Compared
 # against the source's own tokens rather than against a second printing, which would compare the
 # writer with itself.
-if (cd "$ROOT/ziman" && ZIMAN_MODULE_PATH=src/main/ziman:. \
-      "$ZIMAN" tools/write_design.zm -- --check src/main/ziman); then
+if (cd "$ROOT/ziman" && "$ZIMAN" tools/write_design.zm -- --check src/main/ziman); then
   :
 else
   fail "a design file does not survive a round trip"
@@ -111,8 +106,7 @@ fi
 # answered "the component's root" to every point passed, because a root's source contains every
 # name in the component.
 phase "click to source"
-if (cd "$ROOT/ziman" && ZIMAN_MODULE_PATH=src/main/ziman:. \
-      "$ZIMAN" tools/pick_design.zm -- --check src/main/ziman); then
+if (cd "$ROOT/ziman" && "$ZIMAN" tools/pick_design.zm -- --check src/main/ziman); then
   :
 else
   fail "a click does not name the node that drew it"
@@ -123,8 +117,7 @@ fi
 # lives in `tools/builder_state.zm`, which opens nothing. Its own module path, because these are
 # the design tools and not curly: a product test that could import `tools/` would blur the two.
 phase "builder"
-if (cd "$ROOT/ziman" && ZIMAN_MODULE_PATH=src/main/ziman:. \
-      "$ZIMAN" test tools/builder_state_test.zm); then
+if (cd "$ROOT/ziman" && "$ZIMAN" test tools/builder_state_test.zm); then
   :
 else
   fail "the builder does not behave"
@@ -136,7 +129,7 @@ fi
 # across the design tools the first time it was pointed at them. Like `--fmt --check`, it reports
 # by PRINTING and still exits 0, so the output is what has to be checked.
 phase "ziman lint"
-findings="$(cd "$ROOT/ziman" && ZIMAN_MODULE_PATH=src/main/ziman:. "$ZIMAN" --lint --check \
+findings="$(cd "$ROOT/ziman" && "$ZIMAN" --lint --check \
   src/main/ziman/*.zm src/main/ziman/core/*.zm src/main/ziman/core/import/*.zm \
   src/main/ziman/cli/*.zm src/main/ziman/cli/commands/*.zm \
   src/main/ziman/tui/*.zm src/main/ziman/server/*.zm \
@@ -148,7 +141,7 @@ else
 fi
 
 phase "ziman unit tests"
-if (cd "$ROOT/ziman" && ZIMAN_MODULE_PATH=src/main/ziman ZIMAN_RESOURCE_PATH=src/test/resources \
+if (cd "$ROOT/ziman" && ZIMAN_RESOURCE_PATH=src/test/resources \
       "$ZIMAN" test src/test/unit/*.zm) | tail -1; then
   :
 else
